@@ -1,6 +1,30 @@
 // ========================================
 // IP Info Modal
 // ========================================
+// Backup for ipapi.co when it errors or is rate limited. InternetData needs no key
+// (https://internetdata.io/terms, https://internetdata.io/privacy) and answers with the country,
+// network and company, which are mapped to ipapi.co's field names.
+async function fetchInternetData() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch('https://api.internetdata.io/myip', { signal: controller.signal });
+    const d = await res.json();
+    if (!res.ok || !d.ip) throw new Error('API error');
+    return {
+      ip: d.ip,
+      org: (d.company && d.company.name) || (d.asn && d.asn.name),
+      country_name: d.location && d.location.country_name,
+      timezone: d.location && d.location.timezone,
+      asn: d.asn && d.asn.asn ? 'AS' + d.asn.asn : undefined,
+      is_tor: d.is_tor,
+      fromInternetData: true
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function openIPInfo() {
   document.getElementById('ip-modal').classList.add('active');
 
@@ -20,7 +44,7 @@ async function openIPInfo() {
     // v4.ident.me → responds ONLY over IPv4, returns raw IPv4 string
     // v6.ident.me → responds ONLY over IPv6, returns raw IPv6 string
     const [mainRes, ipv4Res, ipv6Res] = await Promise.all([
-      fetch('https://ipapi.co/json/', { signal: mainController.signal }),
+      fetch('https://ipapi.co/json/', { signal: mainController.signal }).catch(() => null),
       fetch('https://v4.ident.me/', { signal: ipv4Controller.signal }).catch(() => null),
       fetch('https://v6.ident.me/', { signal: ipv6Controller.signal }).catch(() => null)
     ]);
@@ -29,8 +53,14 @@ async function openIPInfo() {
     clearTimeout(ipv4Timeout);
     clearTimeout(ipv6Timeout);
 
-    const d = await mainRes.json();
-    if (d.error) throw new Error(d.reason || 'API error');
+    let d = null;
+    try {
+      d = mainRes ? await mainRes.json() : null;
+      if (d && d.error) d = null;
+    } catch (e) {
+      d = null;
+    }
+    if (!d) d = await fetchInternetData();
 
     // IPv4 — from protocol-locked v4 endpoint, fallback to ipapi.co
     let ipv4 = 'Not available';
@@ -62,13 +92,17 @@ async function openIPInfo() {
     document.getElementById('ip-latency').textContent = `${Math.round(performance.now() - t0)}ms`;
 
     // VPN / connection type
-    const vpnFlags = [];
-    if (d.proxy) vpnFlags.push('Proxy detected');
-    if (d.hosting) vpnFlags.push('VPN/Hosting');
-    const connType = d.mobile ? 'Mobile' : 'Broadband';
-    document.getElementById('ip-vpn').textContent = vpnFlags.length
-      ? `${vpnFlags.join(', ')} · ${connType}`
-      : `Direct · ${connType}`;
+    if (d.fromInternetData) {
+      document.getElementById('ip-vpn').textContent = d.is_tor ? 'Tor relay' : 'Not a Tor relay';
+    } else {
+      const vpnFlags = [];
+      if (d.proxy) vpnFlags.push('Proxy detected');
+      if (d.hosting) vpnFlags.push('VPN/Hosting');
+      const connType = d.mobile ? 'Mobile' : 'Broadband';
+      document.getElementById('ip-vpn').textContent = vpnFlags.length
+        ? `${vpnFlags.join(', ')} · ${connType}`
+        : `Direct · ${connType}`;
+    }
 
   } catch (error) {
     clearTimeout(mainTimeout);
