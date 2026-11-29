@@ -351,7 +351,7 @@ Displays a human-readable syllable breakdown (e.g. `nyoo·muh·noh·uhl·truh...
 
 ### IP Info — `:ipconfig`
 
-Shows your IPv4 and IPv6 addresses fetched from separate protocol-locked endpoints, plus ISP, ASN, timezone, location, and VPN detection from ipapi.co. If ipapi.co errors or is rate limited, [InternetData](https://internetdata.io) answers instead with the country, ASN, company and whether it's a Tor relay.
+Shows your IPv4 and IPv6 addresses fetched from separate protocol-locked endpoints, plus ISP, ASN, timezone, location, and VPN detection from ipapi.co. If ipapi.co errors or is rate limited, [InternetData](https://internetdata.io) answers instead with the country, ASN and whether it's a Tor relay.
 
 ### Speed Test — `:netspeed`
 

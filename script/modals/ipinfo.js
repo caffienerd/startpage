@@ -3,7 +3,7 @@
 // ========================================
 // Backup for ipapi.co when it errors or is rate limited. InternetData needs no key
 // (https://internetdata.io/terms, https://internetdata.io/privacy) and answers with the country,
-// network and company, which are mapped to ipapi.co's field names.
+// ASN, its name and the Tor flag, which are mapped to ipapi.co's field names.
 async function fetchInternetData() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 6000);
@@ -13,7 +13,7 @@ async function fetchInternetData() {
     if (!res.ok || !d.ip) throw new Error('API error');
     return {
       ip: d.ip,
-      org: (d.company && d.company.name) || (d.asn && d.asn.name),
+      org: d.asn && d.asn.name,
       country_name: d.location && d.location.country_name,
       timezone: d.location && d.location.timezone,
       asn: d.asn && d.asn.asn ? 'AS' + d.asn.asn : undefined,
