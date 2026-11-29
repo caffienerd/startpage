@@ -351,7 +351,7 @@ Displays a human-readable syllable breakdown (e.g. `nyoo·muh·noh·uhl·truh...
 
 ### IP Info — `:ipconfig`
 
-Shows your IPv4 and IPv6 addresses fetched from separate protocol-locked endpoints, plus ISP, ASN, timezone, location, and VPN detection from ipapi.co.
+Shows your IPv4 and IPv6 addresses fetched from separate protocol-locked endpoints, plus ISP, ASN, timezone, location, and VPN detection from ipapi.co. If ipapi.co errors or is rate limited, [InternetData](https://internetdata.io) answers instead with the country, ASN and whether it's a Tor relay.
 
 ### Speed Test — `:netspeed`
 
@@ -399,6 +399,7 @@ All settings, including your **Gemini API Key**, are stored locally in your brow
 - **Wiktionary / Free Dictionary API** — for `pronounce:` IPA lookup (no key, no tracking)
 - **Datamuse** — for `spell:` suggestions (no key, no tracking)
 - **ipapi.co / ident.me** — for `:ipconfig` (your IP is sent by nature of the request)
+- **InternetData** — for `:ipconfig` only when ipapi.co fails, no key ([terms](https://internetdata.io/terms), [privacy](https://internetdata.io/privacy))
 
 ---
 ## Star the repo ❤️
