@@ -51,7 +51,7 @@ Use Terminal Start Page as your new tab page — works in Chrome, Firefox, Brave
 | Browser | Status | Link |
 | :--- | :--- | :--- |
 | **Chrome / Brave / Edge** | ✅ Available | *Coming soon to Chrome Web Store* |
-| **Firefox** | ✅ Available | [https://addons.mozilla.org/firefox/addon/terminal-new-tab/](https://addons.mozilla.org/firefox/addon/terminal-new-tab/) |
+| **Firefox** | ✅ Available | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/terminal-new-tab/) |
 | **Opera** | ✅ Available | Load manually (see below) |
 | **Vivaldi** | ❌ Not supported | Vivaldi blocks new tab overrides |
 
